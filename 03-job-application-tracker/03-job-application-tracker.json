@@ -1,0 +1,219 @@
+{
+  "name": "03-job-application-tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Job Application Tracker",
+        "formDescription": "Submit your applied roles and track follow-ups",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Company Name"
+            },
+            {
+              "fieldLabel": "Job Title"
+            },
+            {
+              "fieldLabel": "Application Status",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Applied"
+                  },
+                  {
+                    "option": "Interviewing"
+                  },
+                  {
+                    "option": "Rejected"
+                  },
+                  {
+                    "option": "Offer"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Notes"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a3f309d0-ea93-4275-b6dc-2383569d226f",
+      "name": "On form submission",
+      "webhookId": "a176c683-1f20-46c3-ba1b-6891e2e68660"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a7ea654e-9340-4e75-a056-a846ecaac62b",
+              "leftValue": "={{ $json['Company Name'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "43284525-57ef-401a-be09-31cbab32682b",
+              "leftValue": "={{ $json['Job Title'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        192,
+        0
+      ],
+      "id": "2ff0d9e0-511d-4ffd-9af2-bb26d0d26fdb",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\ncompany: {{ $json['Company Name'] }}\nrole: {{ $json['Job Title'] }}\nstatus: {{ $json['Application Status'] }}\nlogged_at: {{ $now.toISO() }}\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "78c3609a-a4c1-412a-bc22-97c97396cff4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fromEmail": "melikakhaledimofrad@gmail.com",
+        "toEmail": "melikakhaledimofrad@gmail.com",
+        "subject": "=New Job Application Logged: {{ $json['Company Name'] || $json.company }}",
+        "emailFormat": "text",
+        "text": "=Hello Melika\nسلام ملیکا\n\nYour new job application has been successfully logged:\nدرخواست شغلی جدید شما با موفقیت ثبت شد:\n\nCompany / شرکت: {{ $json['Company Name'] || $json.company }}\nJob Title / موقعیت شغلی: {{ $json['Job Title'] || $json.role }}\nStatus / وضعیت: {{ $json['Application Status'] || $json.status }}\nNotes / یادداشت: {{ $json.Notes || $json.notes || 'None / ندارد' }}\nLogged At / زمان ثبت: {{ $now.toFormat('yyyy-MM-dd HH:mm') }}\n\nGood luck!\nموفق باشی!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "8175cd42-a5ed-4187-8347-cd9d997a6545",
+      "name": "Send an Email",
+      "webhookId": "37528e73-305a-4e28-ab1d-388f1e5a5f54",
+      "credentials": {
+        "smtp": {
+          "id": "yucHSDB0kiUTMuGz",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "melikakhaledimofrad@gmail.com",
+        "toEmail": "melikakhaledimofrad@gmail.com",
+        "subject": "Warning: Incomplete Job Application Submission |ثبت ناقص موقعیت شغلی",
+        "emailFormat": "text",
+        "text": "=Hello Melika\nسلام ملیکا،\n\nWarning: A job application submission was rejected due to missing required fields.\nهشدار: یک فرم درخواست شغلی به دلیل ناقص بودن فیلدهای اجباری رد شد.\n\nCompany Name / نام شرکت: {{ $json['Company Name'] || 'Missing / ثبت نشده' }}\nJob Title / موقعیت شغلی: {{ $json['Job Title'] || 'Missing / ثبت نشده' }}\nApplication Status / وضعیت: {{ $json['Application Status'] || 'Not specified / نامشخص' }}\n\nAction Required: Please resubmit the form with both Company Name and Job Title filled in.\nاقدام لازم: لطفاً فرم را مجدداً با تکمیل نام شرکت و عنوان شغلی ارسال فرمایید.\n\nAutomated System / سیستم اتوماسیون\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        96
+      ],
+      "id": "5889da32-20af-4840-9e9b-294cb4d42e68",
+      "name": "Send an Email1",
+      "webhookId": "5a13b275-0aee-4b5b-baf3-7e2cc7abb905",
+      "credentials": {
+        "smtp": {
+          "id": "yucHSDB0kiUTMuGz",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an Email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "df894878-aea0-4c81-b890-85ac5b72f17c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "274a25042b5371f06fbc518fd3a2d96ea3cac652a11a01562530e73c69c554e3"
+  },
+  "nodeGroups": [],
+  "id": "AsLeTLpjMgTaday3",
+  "tags": []
+}
