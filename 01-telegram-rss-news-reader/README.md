@@ -1,4 +1,4 @@
-# Telegram RSS News Reader
+# Project 01 : Telegram RSS News Reader
 
 ## About This Project
 
