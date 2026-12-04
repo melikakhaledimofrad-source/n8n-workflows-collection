@@ -1,5 +1,5 @@
 # Project 01 : Telegram RSS News Reader
-![Uploading Screenshot 2026-12-04 174536.png…]()
+<img width="3775" height="1807" alt="01" src="https://github.com/user-attachments/assets/5bb9cf2a-a950-4333-a8cc-8d4e7b3cb40c" />
 
 ## About This Project
 
