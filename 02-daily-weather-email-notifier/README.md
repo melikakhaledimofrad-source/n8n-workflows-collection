@@ -1,4 +1,4 @@
-# Project 02: Daily Weather Email Notifier
+# Project 02 : Daily Weather Email Notifier
 
 ## About This Project
 
