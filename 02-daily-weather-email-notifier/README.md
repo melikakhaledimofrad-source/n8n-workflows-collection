@@ -1,4 +1,5 @@
 # Project 02 : Daily Weather Email Notifier
+<img width="3767" height="1710" alt="02" src="https://github.com/user-attachments/assets/aefceb55-8fa1-4859-8a47-5f2d10186ae6" />
 
 ## About This Project
 
