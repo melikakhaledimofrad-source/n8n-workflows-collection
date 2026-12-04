@@ -1,0 +1,101 @@
+{
+  "name": "02-daily-weather-email-notifier",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=35.6944&longitude=51.4215&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FTehran",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        192,
+        0
+      ],
+      "id": "710ae76d-ec74-49fb-8334-521b77299413",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fromEmail": "melikakhaledimofrad@gmail.com",
+        "toEmail": "melikakhaledimofrad@gmail.com",
+        "subject": "< Daily weather notifier >",
+        "emailFormat": "=text",
+        "text": "=گزارش آب‌وهوای امروز تهران\n\nدما: {{ $json.current.temperature_2m }} °C\nرطوبت: {{ $json.current.relative_humidity_2m }}٪\nسرعت باد: {{ $json.current.wind_speed_10m }} km/h\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "22665e13-e85b-413d-a274-bb34cbc97fed",
+      "name": "Send an Email",
+      "webhookId": "42ce386d-688e-4269-9eeb-61e55cb6d9b6",
+      "credentials": {
+        "smtp": {
+          "id": "yucHSDB0kiUTMuGz",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ce221110-0d1f-47f6-8890-b4d2497ca2d8",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fe062d93-6126-4ce7-9af7-8311f769d8ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "274a25042b5371f06fbc518fd3a2d96ea3cac652a11a01562530e73c69c554e3"
+  },
+  "nodeGroups": [],
+  "id": "uY6bUzUZwzi4xJGS",
+  "tags": []
+}
