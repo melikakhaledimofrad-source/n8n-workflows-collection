@@ -37,20 +37,23 @@ An n8n workflow that retrieves current weather data for Tehran from the Open-Met
 
 **Project files:** [View project folder](./02-daily-weather-email-notifier)
 
-## Tools and Services
+---
 
-- **Automation Platform:** n8n
-- **Data Sources:** The Verge AI RSS feed, Open-Meteo API
-- **Messaging Service:** Telegram Bot
-- **Email Service:** SMTP
-- **Workflow Format:** JSON
+### 03 — Job Application Tracker
 
-## Repository Goals
+An automated candidate intake and notification system that captures job application submissions using n8n Form Trigger, routes candidate data through conditional logic (`If`), modifies necessary data payload fields, and sends distinct automated email notifications via SMTP.
 
-- Document my progress while learning n8n.
-- Practice building workflows by connecting existing services.
-- Gradually create a clear and organized automation portfolio.
+#### Key features:
+- Captures applicant data seamlessly without third-party form builders.
+- Routes application flows based on dynamic criteria evaluation.
+- Prepares and structures raw submission data before emailing.
+- Automated email confirmations for both branch outcomes.
 
-## Author
+#### Nodes used:
+- On form submission
+- If
+- Edit Fields
+- Send an Email (SMTP)
 
-Melika
+**Project files:** [View project folder](./03-job-application-tracker)
+
