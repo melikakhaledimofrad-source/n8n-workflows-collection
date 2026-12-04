@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | 01 | Telegram RSS News Reader | Schedule Trigger, RSS Read, Telegram | Checks an AI news RSS feed every 10 minutes and sends article titles and links to a Telegram chat. | [View Project](./01-telegram-rss-news-reader) |
 | 02 | Daily Weather Email Notifier | Schedule Trigger, HTTP Request, Send an Email (SMTP) | Fetches current weather data for Tehran and sends a daily weather report by email at 7:00 AM. | [View Project](./02-daily-weather-email-notifier) |
+| 03 | Job Application Tracker | On form submission, If, Edit Fields, Send an Email (SMTP) | Automated intake workflow that processes candidate submissions via form, routes them conditionally, formats applicant data, and dispatches automated email updates. | [View Project](./03-job-application-tracker) |
 
 ## Project Details
 
