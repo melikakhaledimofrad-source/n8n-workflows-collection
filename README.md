@@ -5,6 +5,8 @@
 | 01 | Telegram RSS News Reader | Schedule Trigger, RSS Read, Telegram | Checks an AI news RSS feed every 10 minutes and sends article titles and links to a Telegram chat. | [View Project](./01-telegram-rss-news-reader) |
 | 02 | Daily Weather Email Notifier | Schedule Trigger, HTTP Request, Send an Email (SMTP) | Fetches current weather data for Tehran and sends a daily weather report by email at 7:00 AM. | [View Project](./02-daily-weather-email-notifier) |
 | 03 | Job Application Tracker | On form submission, If, Edit Fields, Send an Email (SMTP) | Automated intake workflow that processes candidate submissions via form, routes them conditionally, formats applicant data, and dispatches automated email updates. | [View Project](./03-job-application-tracker) |
+| 04 | Telegram Task & Reminder Bot | Schedule Trigger, HTTP Request, Code (JavaScript), Data Table | Checks Telegram for task messages, stores task details in n8n's built-in Data Table, and sends a Persian-English confirmation. | [View Project](./04-telegram-task-reminder-bot) |
+
 
 ## Project Details
 
@@ -57,3 +59,25 @@ An automated candidate intake and notification system that captures job applicat
 
 **Project files:** [View project folder](./03-job-application-tracker)
 
+---
+### 04 — Telegram Task & Reminder Bot
+
+An n8n workflow that checks Telegram for incoming task messages on a one-second schedule. It parses the message text, saves the task details in n8n's built-in Data Table, and sends a confirmation message in Persian and English.
+
+**Task data includes:**
+- Telegram update ID
+- User or chat ID
+- Task title
+- Status
+- Creation date and time
+
+**Nodes used:**
+- Schedule Trigger
+- HTTP Request (Telegram `getUpdates`)
+- Code in JavaScript
+- Data Table
+- HTTP Request (Telegram `sendMessage`)
+
+**Current scope:** The workflow captures and stores tasks and sends a confirmation. Sending reminders at a specified future date or time is not implemented yet.
+
+**Project files:** [View Project](./04-telegram-task-reminder-bot)
