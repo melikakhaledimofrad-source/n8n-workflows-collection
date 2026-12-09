@@ -1,0 +1,224 @@
+{
+  "name": "04 — Telegram Task & Reminder Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.telegram.org/bot8916086485:AAHw-sTUBYP5PNkfCzPgDZBzXNKPVz5JivQ/getUpdates",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "c4817877-733e-47f9-8838-b8465a436b02",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// دریافت داده‌های ورودی\nconst inputData = $input.all();\n\nif (!inputData || inputData.length === 0) {\n  return [];\n}\n\n// استخراج لیست پیام‌ها از تلگرام\nconst rawResult = inputData[0].json?.result;\nconst updates = Array.isArray(rawResult) ? rawResult : [];\n\nif (updates.length === 0) {\n  return [];\n}\n\n// فیلتر کردن پیام‌های معتبر متنی (نادیده گرفتن استارت)\nconst validTasks = [];\n\nfor (const u of updates) {\n  const msg = u.message || u.edited_message || u.channel_post;\n  if (!msg || !msg.text) continue;\n\n  const rawText = msg.text.trim();\n  if (rawText.toLowerCase() === '/start') continue;\n\n  let title = rawText;\n  if (title.toLowerCase().startsWith('/add')) {\n    title = title.replace(/^\\/add\\s*/i, '').trim();\n  }\n\n  if (title) {\n    validTasks.push({\n      Task_ID: String(u.update_id),\n      User_ID: String(msg.chat?.id || msg.from?.id || \"\"),\n      Task_Title: title,\n      Status: \"Pending\",\n      Created_At: new Date((msg.date || Date.now() / 1000) * 1000).toISOString()\n    });\n  }\n}\n\n// اگر هیچ تسک معتبری نبود، هیچی رد نشه تا پیام الکی نره\nif (validTasks.length === 0) {\n  return [];\n}\n\n// فقط و فقط آخرین (جدیدترین) تسک ثبت و ارسال بشه\nconst latestTask = validTasks[validTasks.length - 1];\n\nreturn [{ json: latestTask }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        0
+      ],
+      "id": "7bb77468-27aa-421c-ba89-be90c47ae962",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "0OhroA0lQtoUs79i",
+          "mode": "list",
+          "cachedResultName": "Tasks_Database",
+          "cachedResultUrl": "/projects/c942AnGZf5bcsmZi/datatables/0OhroA0lQtoUs79i"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Task_ID": "=   {{ $json.Task_ID }}\n",
+            "User_ID": "=   {{ $json.User_ID }}",
+            "Task_Title": "=   {{ $json.Task_Title }}",
+            "Status": "=   {{ $json.Status }}",
+            "Created_At": "=   {{ $json.Created_At }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Task_ID",
+              "displayName": "Task_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "User_ID",
+              "displayName": "User_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Task_Title",
+              "displayName": "Task_Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        176,
+        0
+      ],
+      "id": "281daccd-e870-4c59-915c-0e4e66dd83d9",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "url": "  https://api.telegram.org/bot8916086485:AAHw-sTUBYP5PNkfCzPgDZBzXNKPVz5JivQ/sendMessage",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "7242809428"
+            },
+            {
+              "name": "text",
+              "value": "=✅ Task saved successfully in the database!\n📌 Task: {{ $('Insert row').item.json.Task_Title }}\n\n🆔 ID: {{ $('Insert row').item.json.Task_ID }}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        352,
+        0
+      ],
+      "id": "32f7f8e8-3da3-495a-86a0-1094b1a8c351",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -320,
+        0
+      ],
+      "id": "54e8519a-9bd7-47c8-99e0-617a1096d069",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aeac6d8e-f220-48dc-ac40-9e9e3621246e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "274a25042b5371f06fbc518fd3a2d96ea3cac652a11a01562530e73c69c554e3"
+  },
+  "nodeGroups": [],
+  "id": "7OgnQJxZmtdwtroh",
+  "tags": []
+}
