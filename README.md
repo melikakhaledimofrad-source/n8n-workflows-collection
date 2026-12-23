@@ -6,6 +6,7 @@
 | 02 | Daily Weather Email Notifier | Schedule Trigger, HTTP Request, Send an Email (SMTP) | Fetches current weather data for Tehran and sends a daily weather report by email at 7:00 AM. | [View Project](./02-daily-weather-email-notifier) |
 | 03 | Job Application Tracker | On form submission, If, Edit Fields, Send an Email (SMTP) | Automated intake workflow that processes candidate submissions via form, routes them conditionally, formats applicant data, and dispatches automated email updates. | [View Project](./03-job-application-tracker) |
 | 04 | Telegram Task & Reminder Bot | Schedule Trigger, HTTP Request, Code (JavaScript), Data Table | Checks Telegram for task messages, stores task details in n8n's built-in Data Table, and sends a Persian-English confirmation. | [View Project](./04-telegram-task-reminder-bot) |
+| 05 | Daily Wellness & Physiological Audit Pipeline | n8n Form Trigger, Code (JavaScript), Switch, Convert to File | Automated health intake workflow that captures daily biometric/lifestyle telemetry via dynamic web forms, executes conditional algorithmic scoring, calculates goal variances, and exports high-fidelity Markdown audit reports. | [View Project](./05-daily-wellness-audit-pipeline) |
 
 
 ## Project Details
