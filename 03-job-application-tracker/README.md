@@ -2,40 +2,39 @@
 
 <img width="3800" height="1717" alt="03" src="https://github.com/user-attachments/assets/88b7cd99-fa65-4a99-b228-8e1816581cef" />
 
-This project is an n8n workflow that collects daily wellness and lifestyle metrics through a responsive web form. It calculates compliance against configurable targets, determines overall status via conditional routing, and generates a structured Markdown audit report available for direct download.
 
 ## Features
 
-- **Form-Based Submission:** Ingests daily wellness metrics directly through an n8n form interface.
-- **Automated Score Calculation:** Computes multi-variable compliance scores and variance against predefined targets.
-- **Conditional Routing:** Evaluates health metrics using a Switch node to classify audit statuses (`Optimal`, `Moderate`, `Needs Attention`).
-- **Dynamic Report Generation:** Builds an audit report in Markdown format with status badges and performance breakdowns.
-- **Direct File Export:** Converts the formatted report into a downloadable text file upon execution.
+- **Form-Based Submission:** Starts the workflow when a candidate submits a job application form.
+- **Conditional Routing:** Uses an `If` node to route each application through one of two paths.
+- **Data Preparation:** Uses an `Edit Fields` node to prepare application data before sending an email.
+- **Automated Email Notifications:** Sends an email for each branch of the workflow.
 
 ## Workflow Architecture
 
 The workflow consists of the following steps:
 
-1. **Wellness Log:** Collects daily metrics including sleep, water, protein, calories, activity, and fasting duration.
-2. **main_JS:** Validates input data, evaluates targets, calculates compliance score, and assigns a status flag.
-3. **Switch:** Routes the payload based on the calculated status rule (`Optimal`, `Moderate`, or `Needs Attention`).
-4. **Generate Daily Report:** Generates the complete Markdown report content and action points.
-5. **Convert to File:** Converts the Markdown string into a downloadable binary text file.
+1. **On form submission:** Starts the workflow when a candidate submits the application form.
+2. **If:** Checks the submitted application against the condition configured in the node.
+3. **Edit Fields:** Prepares or updates the application fields on the `true` branch.
+4. **Send an Email:** Sends an email from the `true` branch.
+5. **Send an Email1:** Sends an email from the `false` branch.
 
 ## Prerequisites
 
 - An active n8n instance (Cloud or Self-Hosted).
-- Configured input fields inside the **Wellness Log** node.
-- Standard execution permissions to run JavaScript code and convert files.
+- An email provider that supports SMTP.
+- An application form configured in the **On form submission** node.
+- Email credentials configured for both **Send an Email** nodes.
 
 ## Setup & Configuration
 
 1. Import the workflow JSON file from this project folder into your n8n workspace.
-2. Open the **Wellness Log** form node and review the metric fields and labels.
-3. Open the **main_JS** node to verify or adjust target thresholds (e.g., target water, sleep, or protein).
-4. Review the **Switch** node conditions to ensure status paths match your scoring rules.
-5. Review the **Generate Daily Report** node to customize the Markdown layout or output structure.
+2. Open the **On form submission** node and review the form fields used to collect application details.
+3. Open the **If** node and configure its condition to match your application screening criteria.
+4. Review the **Edit Fields** node and map the fields you want to include in the outgoing email.
+5. Open both email nodes and configure your email credentials, recipient, subject, and message.
 6. Save and publish or activate the workflow.
-7. Submit a test entry via the form URL to verify the audit calculation and download output.
+7. Submit a test application through the form and verify that both the `true` and `false` paths work as expected.
 
-> **Note:** Target values, scoring criteria, and form field limits can be adjusted directly inside the `main_JS` and `Wellness Log` nodes to match individual wellness goals.
+> **Note:** The condition, form fields, email recipients, and email content depend on your workflow configuration. Review and update them before activating the workflow.
