@@ -82,3 +82,23 @@ An n8n workflow that checks Telegram for incoming task messages on a one-second 
 **Current scope:** The workflow captures and stores tasks and sends a confirmation. Sending reminders at a specified future date or time is not implemented yet.
 
 **Project files:** [View Project](./04-telegram-task-reminder-bot)
+
+---
+## 05 — Daily Wellness & Physiological Audit Pipeline
+
+An enterprise-ready telemetry pipeline designed to ingest, score, and evaluate daily lifestyle and physiological metrics (sleep, hydration, macronutrients, fasting window, and physical activity). The workflow uses dynamic web forms for intake, evaluates compliance scores via a multi-branch algorithmic routing engine, and synthesizes structured, executive-grade Markdown audit logs for local archiving.
+
+### Nodes used:
+* **n8n Form Trigger (`Wellness Log`):** Interactive web form interface collecting validated daily health telemetry without requiring CLI or terminal access.
+* **Code in JavaScript (`main_JS`):** Core scoring engine evaluating target floors, computing compliance ratios, and generating triage warning flags.
+* **Switch (`mode: Rules`):** Multi-tier router directing data streams according to compliance status (`Optimal`, `Moderate`, `Needs Attention`).
+* **Code in JavaScript (`Generate Daily Report`):** Enterprise reporting engine synthesizing delta variance tables, character-based visual progress bars (`[████░░░░░░]`), and automated actionable recommendations.
+* **Convert to File:** Serializes UTF-8 Markdown audit payload into downloadable binary files (`.md` / `.txt`).
+
+### Key Technical Highlights:
+* **Interactive UI Intake:** Replaced headless webhooks with an n8n Form Trigger for frictionless, human-in-the-loop data entry.
+* **Zero-Dependency Visual Analytics:** Generates self-contained progress bars and variance diagnostics natively in Markdown without external rendering libraries.
+* **Edge-Compatible Processing:** Fully sandbox-safe pipeline architecture executing without OS file permissions friction or external cloud dependencies.
+
+**Project files:** [View project folder](./05-daily-wellness-audit-pipeline)
+
