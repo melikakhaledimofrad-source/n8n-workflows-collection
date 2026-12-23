@@ -1,0 +1,264 @@
+{
+  "name": "05-daily-wellness-audit-pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "=   {{ $json.status}}\n",
+                    "rightValue": "   Optimal\n",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a3cfcc55-7d3b-46de-945a-038fca3b8e9d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "   Optimal"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "3fd242c4-06af-490f-9912-04f3889d1d1c",
+                    "leftValue": "=   {{ $json.status }}",
+                    "rightValue": "   Moderate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Moderate"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "97a5c921-159d-49d4-99d0-d7aa7254a8fe",
+                    "leftValue": "=   {{ $json.status }}",
+                    "rightValue": "   Needs Attention",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "   Needs Attention"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        16,
+        0
+      ],
+      "id": "c239ce3e-fb7d-4660-bea4-0428228d61a3",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "report_content",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        16
+      ],
+      "id": "bf3a8efc-132e-428c-bc70-00165a6cc8c3",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// 1. Data Normalization & Fallbacks\nconst auditDate = item.audit_date || new Date().toISOString().split('T')[0];\nconst status = item.status || 'UNKNOWN';\nconst badge = item.status_badge || '⚪ Status: N/A';\nconst score = Number(item.compliance_score ?? 0);\nconst metrics = item.metrics || {};\nconst targets = item.targets || {};\nconst rawWarnings = item.warnings || [];\n\n// 2. Helper Functions\nconst formatDelta = (val, target) => {\n  const diff = (val - target).toFixed(1);\n  if (diff >= 0) return `+${diff} (Exceeded/Met)`;\n  return `${diff} (Deficit)`;\n};\n\nconst renderProgressBar = (current, target) => {\n  if (!target || target <= 0) return '`N/A`';\n  const ratio = Math.min(Math.max(current / target, 0), 1.5);\n  const filledBars = Math.min(Math.round(ratio * 10), 10);\n  const emptyBars = 10 - filledBars;\n  const percentage = Math.round((current / target) * 100);\n  return `\\`[${'█'.repeat(filledBars)}${'░'.repeat(emptyBars)}]\\` **${percentage}%**`;\n};\n\n// 3. Computed Analytics\nconst sleepDelta = formatDelta(metrics.sleep_hours ?? 0, targets.min_sleep_hours ?? 7);\nconst waterDelta = formatDelta(metrics.water_liters ?? 0, targets.min_water_liters ?? 2.2);\nconst proteinDelta = formatDelta(metrics.protein_grams ?? 0, targets.target_protein_grams ?? 90);\nconst calorieDelta = formatDelta(metrics.calories_consumed ?? 0, targets.target_calories ?? 1500);\n\nconst executionTimestamp = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';\nconst auditId = `WLA-${auditDate.replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;\n\n// 4. Generate Enterprise Markdown Report\nlet report = `# 🏥 Daily Wellness & Physiological Metrics Audit\\n\\n`;\n\nreport += `> **Audit ID:** \\`${auditId}\\`  \\n`;\nreport += `> **Timestamp:** \\`${executionTimestamp}\\`  \\n`;\nreport += `> **Pipeline Engine:** \\`v2.4-production\\` | **Environment:** \\`Edge/Local\\`\\n\\n`;\n\nreport += `## Executive Summary\\n\\n`;\nreport += `| Key Metric | Assessment Result |\\n`;\nreport += `| :--- | :--- |\\n`;\nreport += `| **Evaluation Status** | ${badge} (\\`${status}\\`) |\\n`;\nreport += `| **Compliance Index** | **${score} / 100** |\\n`;\nreport += `| **Protocol Adherence** | ${score >= 85 ? '🟢 High Performance' : score >= 60 ? '🟡 Moderate Deviation' : '🔴 Critical Action Required'} |\\n\\n`;\n\nreport += `---\\n\\n`;\n\nreport += `## 1. Deep Metrics Breakdown & Variance Analysis\\n\\n`;\nreport += `| Category | Telemetry / Metric | Logged Value | Target Floor | Variance (Delta) | Goal Fulfillment |\\n`;\nreport += `| :--- | :--- | :--- | :--- | :--- | :--- |\\n`;\nreport += `| 🛌 **Recovery** | Sleep Duration | \\`${metrics.sleep_hours ?? 0} hrs\\` | \\`>= ${targets.min_sleep_hours ?? 7} hrs\\` | \\`${sleepDelta}\\` | ${renderProgressBar(metrics.sleep_hours ?? 0, targets.min_sleep_hours ?? 7)} |\\n`;\nreport += `| 💧 **Hydration** | Water Intake | \\`${metrics.water_liters ?? 0} L\\` | \\`>= ${targets.min_water_liters ?? 2.2} L\\` | \\`${waterDelta}\\` | ${renderProgressBar(metrics.water_liters ?? 0, targets.min_water_liters ?? 2.2)} |\\n`;\nreport += `| 🥩 **Metabolic** | Protein Delivery | \\`${metrics.protein_grams ?? 0} g\\` | \\`>= ${targets.target_protein_grams ?? 90} g\\` | \\`${proteinDelta}\\` | ${renderProgressBar(metrics.protein_grams ?? 0, targets.target_protein_grams ?? 90)} |\\n`;\nreport += `| ⚡ **Energy** | Caloric Intake | \\`${metrics.calories_consumed ?? 0} kcal\\` | \\`${targets.target_calories ?? 1500} kcal\\` | \\`${calorieDelta}\\` | ${renderProgressBar(metrics.calories_consumed ?? 0, targets.target_calories ?? 1500)} |\\n`;\nreport += `| 🏃 **Mobility** | Active Training | \\`${metrics.activity_minutes ?? 0} mins\\` | \\`Baseline Reference\\` | \\`N/A\\` | \\`Tracked\\` |\\n`;\nreport += `| ⏳ **Fasting** | Intermittent Window | \\`${metrics.fasting_hours ?? 0} hrs\\` | \\`Baseline Reference\\` | \\`N/A\\` | \\`Tracked\\` |\\n\\n`;\n\nreport += `## 2. Deficit Diagnostics & Signal Flags\\n\\n`;\n\nif (rawWarnings.length === 0) {\n  report += `> 🟢 **Optimal Telemetry:** No physiological deficits detected across target parameters. Protocols maintained effectively.\\n\\n`;\n} else {\n  report += `| Priority | Flagged Exception | System Recommendation |\\n`;\n  report += `| :---: | :--- | :--- |\\n`;\n  rawWarnings.forEach((warn, index) => {\n    let rec = 'Maintain close monitoring in subsequent cycles.';\n    if (warn.includes('Sleep')) rec = 'Prioritize circadian synchronization; restrict blue light exposure prior to sleep.';\n    else if (warn.includes('Hydration')) rec = 'Front-load fluid intake in early hours; integrate electrolyte balance.';\n    else if (warn.includes('Protein')) rec = 'Incorporate bioavailable amino acids / protein shake into early feeding window.';\n    \n    report += `| \\`P${index + 1}\\` | ⚠️ **${warn}** | ${rec} |\\n`;\n  });\n  report += `\\n`;\n}\n\nreport += `## 3. Automated Synthesis & Action Items\\n\\n`;\nif (score >= 85) {\n  report += `- [x] Physiological state in homeostasis. Proceed with standard conditioning and load.\\n`;\n} else if (score >= 60) {\n  report += `- [ ] Implement compensatory hydration and scheduled rest protocols over the next 12 hours.\\n`;\n  report += `- [ ] Audit macronutrient distribution to prevent catabolic signaling.\\n`;\n} else {\n  report += `- [ ] **CRITICAL:** High cumulative deficit. Scale back strenuous training volume immediately.\\n`;\n  report += `- [ ] Ensure immediate rehydration and extend recovery window by a minimum of 90 minutes.\\n`;\n}\n\nreport += `\\n---\\n`;\nreport += `<div align=\"center\"><em>Generated automatically via n8n Micro-Automation Core • Health Telemetry Pipeline</em></div>\\n`;\n\nreturn [{\n  json: {\n    audit_id: auditId,\n    audit_date: auditDate,\n    status: status,\n    compliance_score: score,\n    report_content: report\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        16
+      ],
+      "id": "5d05667c-c40d-4219-ac94-822ff10dc1a9",
+      "name": "Generate Daily Report"
+    },
+    {
+      "parameters": {
+        "formTitle": "Daily Wellness Log",
+        "formDescription": "Enter your daily health & fitness metrics",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Date",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Sleep Hours",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Water Liters",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Protein Grams",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Calories",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Activity Minutes",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Fasting Hours",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -336,
+        16
+      ],
+      "id": "0b747ec1-c533-488c-8b84-203e3114f9a6",
+      "name": "Wellness Log",
+      "webhookId": "4a336a31-95f0-4b20-ac15-88ce1d2b4e45"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// مقادیر دریافتی از فرم گرافیکی\nconst date = item['Date'] || new Date().toISOString().split('T')[0];\n\nconst metrics = {\n  sleep_hours: Number(item['Sleep Hours']) || 0,\n  water_liters: Number(item['Water Liters']) || 0,\n  protein_grams: Number(item['Protein Grams']) || 0,\n  calories_consumed: Number(item['Calories']) || 0,\n  activity_minutes: Number(item['Activity Minutes']) || 0,\n  fasting_hours: Number(item['Fasting Hours']) || 0\n};\n\n// اهداف و تارگت‌های پیش‌فرض تو\nconst targets = {\n  min_sleep_hours: 7,\n  min_water_liters: 2.2,\n  target_protein_grams: 90,\n  target_calories: 1500\n};\n\n// بقیه کدهای ارزیابی دقیقاً مثل قبل باقی می‌مانند...\nconst warnings = [];\nlet score = 100;\n\nif (metrics.sleep_hours < targets.min_sleep_hours) {\n  warnings.push(`Sleep deficit: ${metrics.sleep_hours} hrs (Target: >= ${targets.min_sleep_hours} hrs)`);\n  score -= 20;\n}\nif (metrics.water_liters < targets.min_water_liters) {\n  warnings.push(`Hydration deficit: ${metrics.water_liters} L (Target: >= ${targets.min_water_liters} L)`);\n  score -= 15;\n}\nif (metrics.protein_grams < targets.target_protein_grams) {\n  warnings.push(`Protein deficit: ${metrics.protein_grams} g (Target: >= ${targets.target_protein_grams} g)`);\n  score -= 20;\n}\n\nlet status = 'Optimal';\nlet status_badge = '🟢 Optimal';\n\nif (score < 60) {\n  status = 'Needs Attention';\n  status_badge = '🔴 Needs Attention';\n} else if (score < 85) {\n  status = 'Moderate';\n  status_badge = '🟡 Moderate';\n}\n\nreturn [{\n  json: {\n    audit_date: date,\n    status: status,\n    status_badge: status_badge,\n    compliance_score: Math.max(score, 0),\n    metrics: metrics,\n    targets: targets,\n    warnings: warnings\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        16
+      ],
+      "id": "73a2b37d-a35a-45f2-af0f-035f8e4506a3",
+      "name": "main_JS"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Generate Daily Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Daily Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Daily Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Daily Report": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wellness Log": {
+      "main": [
+        [
+          {
+            "node": "main_JS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "main_JS": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4b69ea6f-d3bc-4a56-a46c-3190f8cbef93",
+  "meta": {
+    "instanceId": "274a25042b5371f06fbc518fd3a2d96ea3cac652a11a01562530e73c69c554e3"
+  },
+  "nodeGroups": [],
+  "id": "jaSikAilXEK6Qois",
+  "tags": []
+}
